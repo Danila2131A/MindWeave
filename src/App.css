@@ -1,0 +1,752 @@
+@import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Poppins:wght@600;700&display=swap');
+
+/* Переменные для легкой смены темы и цветов (по умолчанию - темная) */
+:root {
+  --bg-gradient-start: #23272f;
+  --bg-gradient-end: #181c22;
+  --primary-color: #4f8cff; /* Синий акцент */
+  --text-color-light: #e6e6e6;
+  --text-color-medium: #b0b6be;
+  --card-bg: #2d323c;
+  --shadow-color-main: rgba(79,140,255,0.13);
+  --shadow-color-card: rgba(0,0,0,0.2);
+  --shadow-color-hover: rgba(0,0,0,0.3);
+  --border-radius-lg: 18px;
+  --border-radius-md: 12px;
+  --transition-speed: 0.3s;
+  --delete-color: #dc3545;
+  --edit-color: #ffc107;
+  --archive-color: #17a2b8;
+  --sidebar-width: 250px;
+  --sidebar-bg: #1e2228;
+  --sidebar-item-hover: #2d323c;
+}
+
+/* Светлая тема */
+body.light-theme {
+  --bg-gradient-start: #e0e5ec;
+  --bg-gradient-end: #f0f2f5;
+  --primary-color: #007bff;
+  --text-color-light: #333;
+  --text-color-medium: #666;
+  --card-bg: #ffffff;
+  --shadow-color-main: rgba(0,123,255,0.15);
+  --shadow-color-card: rgba(0,0,0,0.08);
+  --shadow-color-hover: rgba(0,0,0,0.15);
+  --delete-color: #dc3545;
+  --edit-color: #ffc107;
+  --archive-color: #17a2b8;
+  --sidebar-bg: #f8f9fa;
+  --sidebar-item-hover: #e9ecef;
+  background: linear-gradient(120deg, var(--bg-gradient-start) 0%, var(--bg-gradient-end) 100%);
+  color: var(--text-color-light);
+}
+
+/* Global reset and base styles */
+html, body {
+  height: 100%;
+  width: 100%;
+  margin: 0;
+  padding: 0;
+  box-sizing: border-box;
+  overflow: hidden;
+}
+
+body {
+  min-height: 100vh;
+  min-width: 100vw;
+  overflow-x: hidden;
+  background: linear-gradient(120deg, var(--bg-gradient-start) 0%, var(--bg-gradient-end) 100%);
+  color: var(--text-color-light);
+  font-family: 'Inter', sans-serif;
+  line-height: 1.6;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  transition: background var(--transition-speed), color var(--transition-speed);
+}
+
+/* Main application container */
+.app-container {
+  display: flex;
+  height: 100vh;
+  width: 100vw;
+  overflow: hidden;
+}
+
+/* Sidebar styles */
+.sidebar {
+  position: fixed;
+  top: 0;
+  left: 0;
+  height: 100%;
+  width: var(--sidebar-width);
+  background: var(--sidebar-bg);
+  box-shadow: 2px 0 10px rgba(0,0,0,0.3);
+  transform: translateX(-100%);
+  transition: transform var(--transition-speed) ease-in-out;
+  display: flex;
+  flex-direction: column;
+  padding: 20px;
+  box-sizing: border-box;
+  z-index: 100;
+}
+
+.sidebar.open {
+  transform: translateX(0);
+}
+
+.sidebar-header {
+  font-size: 1.5em;
+  font-weight: 700;
+  color: var(--primary-color);
+  margin-bottom: 30px;
+  text-align: center;
+}
+
+.sidebar-menu-item {
+  display: flex;
+  align-items: center;
+  gap: 1em;
+  padding: 1em 15px;
+  cursor: pointer;
+  border-radius: var(--border-radius-md);
+  color: var(--text-color-light);
+  font-size: 1em;
+  font-weight: 500;
+  transition: background var(--transition-speed), color var(--transition-speed);
+  margin-bottom: 10px;
+}
+
+.sidebar-menu-item:hover {
+  background: var(--sidebar-item-hover);
+  color: var(--primary-color);
+}
+
+.sidebar-menu-item.danger {
+  color: var(--delete-color);
+}
+.sidebar-menu-item.danger:hover {
+  background: rgba(var(--delete-color), 0.1);
+}
+
+/* Hamburger button for sidebar toggle */
+.hamburger-button {
+  position: absolute;
+  top: 20px;
+  left: 20px;
+  background: var(--card-bg);
+  border: none;
+  border-radius: var(--border-radius-md);
+  color: var(--text-color-light);
+  font-size: 1.8em;
+  padding: 5px 10px;
+  cursor: pointer;
+  z-index: 101;
+  transition: background var(--transition-speed), color var(--transition-speed);
+  display: block; /* <--- ИЗМЕНЕНО: Всегда display: block */
+}
+
+.hamburger-button:hover {
+  background: var(--primary-color);
+  color: white;
+}
+
+/* Overlay when sidebar is open */
+.overlay {
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  background: rgba(0, 0, 0, 0.5);
+  z-index: 99;
+  opacity: 0;
+  visibility: hidden;
+  transition: opacity var(--transition-speed), visibility var(--transition-speed);
+}
+
+.overlay.open {
+  opacity: 1;
+  visibility: visible;
+}
+
+/* Main content area of the app */
+.app-main-content {
+  flex-grow: 1;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 20px;
+  margin-left: 0;
+  transition: margin-left var(--transition-speed) ease-in-out;
+  width: 100%;
+  box-sizing: border-box;
+}
+
+/* Container for the notes app content */
+.container {
+  max-width: 600px;
+  width: 100%;
+  margin: 0 auto;
+  padding: 2.5em 2em;
+  background: var(--bg-gradient-start);
+  border-radius: var(--border-radius-lg);
+  box-shadow: 0 8px 32px var(--shadow-color-main);
+  height: calc(100vh - 40px);
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  transition: background var(--transition-speed), box-shadow var(--transition-speed);
+}
+
+.main-title {
+  text-align: center;
+  color: var(--primary-color);
+  font-family: 'Poppins', sans-serif;
+  font-size: 2.6em;
+  font-weight: 700;
+  margin-bottom: 1.8em;
+  letter-spacing: 1.5px;
+  text-shadow: 0 0 10px rgba(79,140,255,0.3);
+  flex-shrink: 0;
+  transition: color var(--transition-speed), text-shadow var(--transition-speed);
+}
+
+/* Styles for the note input form */
+.note-form {
+  display: flex;
+  gap: 1em;
+  margin-bottom: 2em;
+  flex-shrink: 0;
+}
+
+.note-input {
+  flex-grow: 1;
+  padding: 0.8em 1em;
+  border: 2px solid var(--bg-gradient-end);
+  border-radius: var(--border-radius-md);
+  background: var(--bg-gradient-end);
+  color: var(--text-color-light);
+  font-size: 1em;
+  outline: none;
+  transition: border-color var(--transition-speed), box-shadow var(--transition-speed), background var(--transition-speed), color var(--transition-speed);
+  resize: vertical;
+  min-height: 2.5em;
+  max-height: 150px;
+}
+
+.note-input::placeholder {
+  color: var(--text-color-medium);
+  opacity: 0.7;
+}
+
+.note-input:focus {
+  border-color: var(--primary-color);
+  box-shadow: 0 0 0 3px rgba(79,140,255,0.3);
+}
+
+.add-note-button {
+  padding: 0.8em 1.5em;
+  background: var(--primary-color);
+  color: var(--text-color-light);
+  border: none;
+  border-radius: var(--border-radius-md);
+  font-size: 1em;
+  font-weight: 600;
+  cursor: pointer;
+  transition: background var(--transition-speed), box-shadow var(--transition-speed);
+  display: flex;
+  align-items: center;
+  gap: 0.5em;
+  flex-shrink: 0;
+}
+
+.add-note-button:hover {
+  background: #6a9eff;
+  box-shadow: 0 4px 15px rgba(79,140,255,0.4);
+}
+
+.add-note-button:active {
+  background: #3e7bff;
+  box-shadow: 0 2px 8px rgba(79,140,255,0.5);
+}
+
+.add-note-button:disabled {
+  background: #444;
+  cursor: not-allowed;
+  box-shadow: none;
+  opacity: 0.6;
+}
+
+/* Styles for the notes control panel (search, sort, clear all) */
+.notes-controls {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 1em;
+    margin-bottom: 1.5em;
+    align-items: center;
+    flex-shrink: 0;
+}
+
+.notes-controls input[type="search"],
+.notes-controls select {
+    flex-grow: 1;
+    padding: 0.6em 1em;
+    border: 2px solid var(--bg-gradient-end);
+    border-radius: var(--border-radius-md);
+    background: var(--bg-gradient-end);
+    color: var(--text-color-light);
+    font-size: 0.95em;
+    outline: none;
+    transition: border-color var(--transition-speed), box-shadow var(--transition-speed), background var(--transition-speed), color var(--transition-speed);
+    min-width: 150px;
+}
+
+.notes-controls input[type="search"]::placeholder {
+    color: var(--text-color-medium);
+    opacity: 0.7;
+}
+
+.notes-controls input[type="search"]:focus,
+.notes-controls select:focus {
+    border-color: var(--primary-color);
+    box-shadow: 0 0 0 3px rgba(79,140,255,0.3);
+}
+
+.notes-controls select {
+    cursor: pointer;
+    appearance: none;
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='%23e6e6e6'%3E%3Cpath d='M7 10l5 5 5-5z'/%3E%3C/svg%3E");
+    background-repeat: no-repeat;
+    background-position: right 0.7em top 50%, 0 0;
+    background-size: 0.65em auto, 100%;
+    padding-right: 2.5em;
+}
+
+/* Sidebar action buttons (Theme, Export, Import, Clear All) */
+.sidebar-action-button {
+    background: var(--primary-color);
+    color: white;
+    padding: 0.8em 1em;
+    border: none;
+    border-radius: var(--border-radius-md); /* Rounded corners for all sidebar buttons */
+    font-size: 0.95em;
+    font-weight: 600;
+    cursor: pointer;
+    transition: background var(--transition-speed), box-shadow var(--transition-speed);
+    display: flex;
+    align-items: center;
+    gap: 1em;
+    justify-content: flex-start;
+    width: 100%;
+    margin-bottom: 10px;
+    box-shadow: 0 2px 5px rgba(0,0,0,0.2); /* Slight shadow for all sidebar buttons */
+}
+
+.sidebar-action-button.delete {
+    background: var(--delete-color);
+}
+.sidebar-action-button.import { /* <--- ИЗМЕНЕНО: Теперь это обычная кнопка, стили будут наследоваться от .sidebar-action-button */
+    background: #20c997; /* Green for import */
+    /* Дополнительные стили для кнопки импорта, если нужны */
+}
+.sidebar-action-button.theme {
+    background: var(--card-bg);
+    border: 1px solid var(--text-color-medium);
+    color: var(--text-color-light);
+}
+
+.sidebar-action-button:hover {
+    background: #6a9eff;
+    box-shadow: 0 4px 15px rgba(79,140,255,0.4);
+}
+.sidebar-action-button.delete:hover {
+    background: #c82333;
+}
+.sidebar-action-button.import:hover {
+    background: #179c7b;
+}
+.sidebar-action-button.theme:hover {
+    background: var(--sidebar-item-hover);
+    color: var(--primary-color);
+    border-color: var(--primary-color);
+}
+.sidebar-action-button:disabled {
+    background: #444;
+    cursor: not-allowed;
+    opacity: 0.6;
+    box-shadow: none;
+}
+
+/* Styles for filter tabs (Active/Archived) */
+.filter-tabs {
+    display: flex;
+    gap: 0.5em;
+    margin-bottom: 1em;
+    flex-shrink: 0;
+}
+
+.filter-tab-button {
+    background: var(--card-bg);
+    color: var(--text-color-medium);
+    border: 1px solid var(--bg-gradient-end);
+    border-radius: var(--border-radius-md);
+    padding: 0.6em 1em;
+    cursor: pointer;
+    transition: background var(--transition-speed), color var(--transition-speed), border-color var(--transition-speed);
+    font-size: 0.95em;
+    font-weight: 600;
+}
+
+.filter-tab-button:hover {
+    background: var(--bg-gradient-end);
+    color: var(--primary-color);
+    border-color: var(--primary-color);
+}
+
+.filter-tab-button.active {
+    background: var(--primary-color);
+    color: white;
+    border-color: var(--primary-color);
+}
+
+/* Styles for the notes list */
+.notes-list {
+  list-style: none;
+  padding: 0;
+  margin: 0;
+  flex-grow: 1;
+  overflow-y: auto;
+  padding-right: 5px;
+  min-height: 0;
+}
+
+/* Scrollbar styles (Webkit browsers) */
+.notes-list::-webkit-scrollbar {
+  width: 8px;
+}
+
+.notes-list::-webkit-scrollbar-track {
+  background: var(--bg-gradient-end);
+  border-radius: 10px;
+}
+
+.notes-list::-webkit-scrollbar-thumb {
+  background: var(--primary-color);
+  border-radius: 10px;
+}
+
+.notes-list::-webkit-scrollbar-thumb:hover {
+  background: #6a9eff;
+}
+
+/* Styles for individual note items */
+.note-item {
+  background: var(--card-bg);
+  padding: 1.2em 1.5em;
+  margin-bottom: 1em;
+  border-radius: var(--border-radius-md);
+  box-shadow: 0 2px 10px var(--shadow-color-card);
+  display: flex;
+  flex-direction: column;
+  gap: 0.8em;
+  transition: transform var(--transition-speed), box-shadow var(--transition-speed), background var(--transition-speed), color var(--transition-speed);
+  position: relative;
+}
+
+.note-item:hover {
+  transform: translateY(-3px);
+  box-shadow: 0 6px 20px var(--shadow-color-hover);
+}
+
+/* Styles for tags */
+.note-tags {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5em;
+    margin-top: 0.5em;
+    width: 100%;
+}
+
+.note-tag {
+    background: rgba(79,140,255,0.2);
+    color: var(--primary-color);
+    padding: 0.3em 0.6em;
+    border-radius: 5px;
+    font-size: 0.8em;
+    font-weight: 600;
+}
+
+.note-text-wrapper {
+  flex-grow: 1;
+  display: flex;
+  align-items: center;
+  width: 100%;
+}
+
+.note-text {
+  flex-grow: 1;
+  font-size: 1.1em;
+  color: var(--text-color-light);
+  word-break: break-word;
+  transition: color var(--transition-speed);
+}
+
+.note-meta {
+  font-size: 0.8em;
+  color: var(--text-color-medium);
+  text-align: right;
+  width: 100%;
+  transition: color var(--transition-speed);
+}
+
+.note-actions {
+  display: flex;
+  gap: 0.5em;
+  flex-shrink: 0;
+  width: 100%;
+  justify-content: flex-end;
+}
+
+.action-button {
+  background: none;
+  border: none;
+  color: var(--text-color-medium);
+  font-size: 1.2em;
+  cursor: pointer;
+  padding: 0.4em;
+  border-radius: 5px;
+  transition: color var(--transition-speed), background var(--transition-speed);
+}
+
+.action-button:hover {
+  color: var(--primary-color);
+  background: rgba(79,140,255,0.1);
+}
+
+/* Additional styles for archive/unarchive buttons */
+.action-button.archive {
+    color: var(--archive-color);
+}
+.action-button.archive:hover {
+    background: rgba(23,162,184,0.1);
+}
+
+/* Styles for note editing */
+.edit-input {
+  flex-grow: 1;
+  padding: 0.6em 0.8em;
+  border: 1px solid var(--primary-color);
+  border-radius: var(--border-radius-md);
+  background: var(--bg-gradient-end);
+  color: var(--text-color-light);
+  font-size: 1em;
+  outline: none;
+  width: 100%;
+  box-sizing: border-box;
+  transition: background var(--transition-speed), color var(--transition-speed);
+}
+
+.save-button {
+  background: #28a745;
+  color: white;
+  padding: 0.6em 1em;
+  border: none;
+  border-radius: var(--border-radius-md);
+  cursor: pointer;
+  transition: background var(--transition-speed);
+}
+
+.save-button:hover {
+  background: #218838;
+}
+
+.cancel-button {
+  background: var(--delete-color);
+  color: white;
+  padding: 0.6em 1em;
+  border: none;
+  border-radius: var(--border-radius-md);
+  cursor: pointer;
+  transition: background var(--transition-speed);
+}
+
+.cancel-button:hover {
+  background: #c82333;
+}
+
+/* Styles for empty notes list */
+.empty-notes {
+  color: var(--text-color-medium);
+  text-align: center;
+  font-size: 1.15em;
+  margin-top: 2em;
+  padding: 1.5em;
+  background: var(--card-bg);
+  border-radius: var(--border-radius-md);
+  box-shadow: 0 2px 12px rgba(0,0,0,0.1);
+  transition: background var(--transition-speed), color var(--transition-speed);
+}
+
+/* Modal confirmation window */
+.modal-overlay {
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  background: rgba(0, 0, 0, 0.7);
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  z-index: 1000;
+  opacity: 0;
+  visibility: hidden;
+  transition: opacity var(--transition-speed), visibility var(--transition-speed);
+}
+
+.modal-overlay.open {
+  opacity: 1;
+  visibility: visible;
+}
+
+.modal-content {
+  background: var(--card-bg);
+  padding: 2em;
+  border-radius: var(--border-radius-lg);
+  box-shadow: 0 8px 32px rgba(0,0,0,0.4);
+  text-align: center;
+  max-width: 400px;
+  width: 90%;
+  transform: translateY(-20px);
+  opacity: 0;
+  transition: transform var(--transition-speed) ease-out, opacity var(--transition-speed) ease-out, background var(--transition-speed);
+}
+
+.modal-overlay.open .modal-content {
+  transform: translateY(0);
+  opacity: 1;
+}
+
+.modal-content h3 {
+  color: var(--text-color-light);
+  margin-top: 0;
+  margin-bottom: 1.5em;
+  font-size: 1.5em;
+  transition: color var(--transition-speed);
+}
+
+.modal-actions {
+  display: flex;
+  justify-content: center;
+  gap: 1em;
+}
+
+.modal-button {
+  padding: 0.8em 1.5em;
+  border: none;
+  border-radius: var(--border-radius-md);
+  cursor: pointer;
+  font-weight: 600;
+  transition: background var(--transition-speed);
+}
+
+.modal-button.confirm-button {
+  background: var(--delete-color);
+  color: white;
+}
+
+.modal-button.confirm-button:hover {
+  background: #c82333;
+}
+
+.modal-button.cancel-button {
+  background: var(--primary-color);
+  color: white;
+}
+
+.modal-button.cancel-button:hover {
+  background: #6a9eff;
+}
+
+/* Media queries for responsiveness */
+@media (max-width: 768px) {
+  .hamburger-button {
+      display: block; /* Show hamburger button on mobile */
+  }
+
+  .sidebar {
+      width: 80%; /* Wider sidebar on mobile */
+      max-width: 300px; /* Max width for sidebar */
+  }
+
+  .app-main-content {
+      padding: 15px; /* Reduced padding */
+  }
+
+  .container {
+    padding: 1.5em;
+    height: calc(100vh - 30px);
+  }
+  .main-title {
+    font-size: 2em;
+    margin-bottom: 1.5em;
+  }
+  .note-form {
+    flex-direction: column;
+    gap: 0.8em;
+    margin-bottom: 1.5em;
+  }
+  .add-note-button {
+    width: 100%;
+    justify-content: center;
+  }
+  .notes-controls {
+      flex-direction: column;
+      align-items: stretch;
+      gap: 0.8em;
+      margin-bottom: 1.5em;
+  }
+  .notes-controls input[type="search"],
+  .notes-controls select,
+  .sidebar-action-button,
+  .filter-tab-button {
+      width: 100%;
+      box-sizing: border-box;
+      justify-content: center;
+  }
+  .filter-tabs {
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 0.8em;
+  }
+  .filter-tab-button {
+      flex-grow: 1;
+  }
+}
+
+@media (max-width: 480px) {
+  .container {
+    padding: 1em;
+  }
+  .main-title {
+    font-size: 1.8em;
+  }
+  .note-item {
+    padding: 1em;
+    gap: 0.6em;
+  }
+  .note-text {
+      font-size: 1em;
+  }
+  .note-actions {
+    justify-content: flex-end;
+  }
+  .note-meta {
+      text-align: left;
+      font-size: 0.75em;
+  }
+  .modal-content {
+      padding: 1.5em;
+  }
+}
